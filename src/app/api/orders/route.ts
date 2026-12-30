@@ -226,6 +226,7 @@ export async function POST(request: Request) {
     order_number: data.order_number,
     customer_name: data.customer_name,
     customer_phone: data.customer_phone,
+    customer_address: data.customer_address,
     items: Array.isArray(data.items) ? (data.items as OrderItem[]) : [],
     total: Number(data.total),
     payment_type: data.payment_type,

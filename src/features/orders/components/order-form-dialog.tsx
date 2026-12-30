@@ -429,6 +429,7 @@ export function OrderFormDialog({ open, onOpenChange, order }: OrderFormDialogPr
             storePhone: store?.phone ?? null,
             customerName,
             customerPhone,
+            customerAddress: client?.address ?? editingOrder?.customerAddress ?? null,
             orderNumber: savedOrder?.orderNumber ?? null,
             items: orderItems,
             total,

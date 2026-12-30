@@ -10,6 +10,7 @@ export interface ProformaData {
   storePhone?: string | null
   customerName: string
   customerPhone: string
+  customerAddress?: string | null
   orderNumber?: string | null
   items: OrderItem[]
   total: number
@@ -69,10 +70,19 @@ export function generateProformaPdf(data: ProformaData): jsPDF {
   setFont(doc, "bold", 9)
   doc.text("Facturar a:", margin, y)
   setFont(doc, "normal", 9)
-  doc.text(data.customerName, margin, y + 4.5)
-  doc.text(`Tel: ${data.customerPhone || "—"}`, margin, y + 9)
+  y += 4.5
+  doc.text(data.customerName, margin, y)
+  y += 4.5
 
-  y += 20
+  const customerAddress = data.customerAddress?.trim()
+  if (customerAddress) {
+    const addressLines = doc.splitTextToSize(customerAddress, pageWidth - margin * 2)
+    doc.text(addressLines, margin, y)
+    y += addressLines.length * 4.5
+  }
+
+  doc.text(`Tel: ${data.customerPhone || "—"}`, margin, y)
+  y += 15.5
 
   const tableLeft = margin
   let colX = tableLeft

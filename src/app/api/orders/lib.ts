@@ -89,6 +89,7 @@ export async function generateAndStoreProforma(
     order_number: string | null
     customer_name: string
     customer_phone: string | null
+    customer_address?: string | null
     items: OrderItem[]
     total: number
     payment_type: string | null
@@ -121,6 +122,7 @@ export async function generateAndStoreProforma(
       storePhone: profile?.phone ?? null,
       customerName: order.customer_name,
       customerPhone: order.customer_phone ?? "",
+      customerAddress: order.customer_address,
       orderNumber: order.order_number,
       items: order.items,
       total: order.total,
