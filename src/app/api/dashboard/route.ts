@@ -230,17 +230,22 @@ export async function GET() {
   let carteraPendiente = 0
   let cuotasVencidas = 0
   if (carteraOrderIds.length > 0) {
-    const activeCarteraResult = await fetchAllRows<{ id: string }>((from, to) =>
-      supabase
-        .from("orders")
-        .select("id")
-        .in("id", carteraOrderIds)
-        .is("deleted_at", null)
-        .range(from, to),
-    )
-    if (!activeCarteraResult.data) return serverError(activeCarteraResult.error)
+    const activeCarteraSet = new Set<string>()
+    const ID_CHUNK = 100
+    for (let i = 0; i < carteraOrderIds.length; i += ID_CHUNK) {
+      const chunk = carteraOrderIds.slice(i, i + ID_CHUNK)
+      const activeCarteraResult = await fetchAllRows<{ id: string }>((from, to) =>
+        supabase
+          .from("orders")
+          .select("id")
+          .in("id", chunk)
+          .is("deleted_at", null)
+          .range(from, to),
+      )
+      if (!activeCarteraResult.data) return serverError(activeCarteraResult.error)
+      for (const row of activeCarteraResult.data) activeCarteraSet.add(row.id)
+    }
 
-    const activeCarteraSet = new Set(activeCarteraResult.data.map((o) => o.id))
     for (const abono of abonosRes.data ?? []) {
       if (!activeCarteraSet.has(abono.order_id)) continue
       const monto = toNumber(abono.monto_a_abonar)
